@@ -13,9 +13,9 @@ dupree_dir(
 )
 }
 \arguments{
-\item{path}{A directory (By default the current working
-directory). All files in this directory that have a ".R", ".r" or ".Rmd"
-extension will be checked for code duplication.}
+\item{path}{A character vector of directories (By default the
+current working directory). All files in these directories that have a
+".R", ".r" or ".Rmd" extension will be checked for code duplication.}
 
 \item{min_block_size}{\code{dupree} uses a notion of non-trivial
 symbols.  These are the symbols / code-words that remain after filtering

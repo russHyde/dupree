@@ -102,9 +102,9 @@ dupree <- function(files, min_block_size = 40, ...) {
 #'
 #' @inheritParams   dupree
 #'
-#' @param        path          A directory (By default the current working
-#'   directory). All files in this directory that have a ".R", ".r" or ".Rmd"
-#'   extension will be checked for code duplication.
+#' @param        path          A character vector of directories (By default the
+#'   current working directory). All files in these directories that have a
+#'   ".R", ".r" or ".Rmd" extension will be checked for code duplication.
 #'
 #' @param        filter        A pattern for use in grep - this is used to keep
 #'   only particular files: eg, filter = "classes" would compare files with
@@ -126,13 +126,25 @@ dupree_dir <- function(path = ".",
                        filter = NULL,
                        ...,
                        recursive = TRUE) {
-  if (!dir.exists(path)) {
-    stop("The path ", path, " does not exist")
+  if (!is.character(path) || length(path) == 0L) {
+    stop("`path` must be a non-empty character vector")
+  }
+  missing_paths <- path[!dir.exists(path)]
+  if (length(missing_paths) == 1L) {
+    stop("The path ", missing_paths, " does not exist")
+  }
+  if (length(missing_paths) > 1L) {
+    stop(
+      "The paths ",
+      paste(missing_paths, collapse = ", "),
+      " do not exist"
+    )
   }
   files <- dir(
     path,
     pattern = ".*(.R|.r|.Rmd)$", full.names = TRUE, recursive = recursive
   )
+  files <- files[!duplicated(normalizePath(files, mustWork = FALSE))]
   keep_files <- if (is.null(filter)) {
     files
   } else {
